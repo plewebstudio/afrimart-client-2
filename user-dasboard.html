@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html class="no-js skrollr skrollr-desktop" lang="en">
+  <head>
+    <title>User Dashboard - Manage Your Profile</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="author" content="African market" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="description" content="User profile dashboard." />
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="shortcut icon" href="./store/images/favicon.png" />
+    <link
+      rel="apple-touch-icon"
+      href="./store/images/apple-touch-icon-57x57.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="72x72"
+      href="./store/images/apple-touch-icon-72x72.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="114x114"
+      href="./store/images/apple-touch-icon-114x114.png"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="./store/css/vendors.min.css" />
+    <link rel="stylesheet" href="./store/css/icon.min.css" />
+    <link rel="stylesheet" href="./store/css/style.min.css" />
+    <link rel="stylesheet" href="./store/css/responsive.min.css" />
+    <link
+      rel="stylesheet"
+      href="./store/demos/fashion-store/fashion-store.css"
+    />
+    <link rel="stylesheet" href="./store/css/clasess.scss" />
+    <style>
+      .dashboard-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 20px;
+      }
+
+      .dashboard-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        padding: 30px;
+        margin-bottom: 30px;
+      }
+
+      .profile-picture-container {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .profile-picture {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #f5f5f5;
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 16px;
+        transition: all 0.3s;
+      }
+
+      .form-control:focus {
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        outline: none;
+      }
+
+      .btn {
+        padding: 12px 25px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s;
+      }
+
+      .btn:hover {
+        background: #3a7bc8;
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+      }
+
+      .btn-secondary:hover {
+        background: #5a6268;
+      }
+
+      .btn-danger {
+        background: #e74c3c;
+      }
+
+      .btn-danger:hover {
+        background: #c0392b;
+      }
+
+      .section-title {
+        font-size: 24px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+        color: #333;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .form-col {
+        flex: 1;
+      }
+
+      .password-toggle {
+        position: relative;
+      }
+
+      .password-toggle .toggle-icon {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #777;
+      }
+
+      .status-message {
+        padding: 10px;
+        border-radius: 4px;
+        margin: 15px 0;
+        text-align: center;
+        display: none;
+      }
+
+      .status-success {
+        background: #d4edda;
+        color: #155724;
+        display: block;
+      }
+
+      .status-error {
+        background: #f8d7da;
+        color: #721c24;
+        display: block;
+      }
+
+      .file-input-container {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+      }
+
+      .file-input {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+      }
+
+      .file-input-label {
+        display: block;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border: 1px dashed #ddd;
+        border-radius: 4px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .file-input-label:hover {
+        background: #e9ecef;
+      }
+
+      .file-name {
+        display: block;
+        margin-top: 10px;
+        font-size: 14px;
+        color: #666;
+      }
+
+      .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+
+      .welcome-message h1 {
+        margin: 0;
+        font-size: 28px;
+        color: #333;
+      }
+
+      .welcome-message p {
+        margin: 5px 0 0;
+        color: #777;
+      }
+
+      .logout-btn {
+        background: #e74c3c;
+        padding: 10px 20px;
+        border-radius: 4px;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+
+      .logout-btn:hover {
+        background: #c0392b;
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid transparent;
+        border-top: 2px solid #fff;
+        border-radius: 50%;
+        display: inline-block;
+        animation: spin 0.6s linear infinite;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .form-row {
+          flex-direction: column;
+          gap: 0;
+        }
+
+        .dashboard-card {
+          padding: 20px;
+        }
+
+        .dashboard-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .logout-btn {
+          margin-top: 15px;
+        }
+      }
+    </style>
+  </head>
+
+  <body data-mobile-nav-style="classic">
+    <!-- start header -->
+    <header class="header-with-topbar">
+      <!-- start header top bar -->
+      <div
+        class="header-top-bar top-bar-light disable-fixed md-border-bottom border-color-transparent-dark-very-light"
+      >
+        <div class="container-fluid">
+          <div class="row h-40px align-items-center m-0">
+            <div
+              class="col-12 justify-content-center alt-font fs-13 fw-500 text-uppercase"
+            >
+              <div class="advert">
+                Enjoy FREE standard delivery on orders over €100
+              </div>
+              <a
+                href="./store/shop-page/shop.html"
+                class="advert fw-600 ms-5px advert-hover"
+              >
+                <span class="text-decoration-line-bottom">Shop now</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- end header top bar -->
+      <!-- start navigation -->
+      <nav
+        class="navbar navbar-expand-lg header-light bg-white disable-fixed center-logo"
+      >
+        <div class="container-fluid">
+          <div class="col-auto col-xxl-3 col-lg-2 menu-logo">
+            <div class="header-icon d-none d-lg-flex">
+              <div class="widget-text icon alt-font">
+                <a href="https://maps.app.goo.gl/SHNZXP9ptSGASVYu7">
+                  <i
+                    class="feather icon-feather-map-pin d-inline-block me-5px"
+                  ></i>
+                  <span class="d-none d-xxl-inline-block"></span>
+                </a>
+              </div>
+              <div class="widget-text icon alt-font">
+                <a
+                  href="https://www.instagram.com/african_market_lt?igsh=ZTQyc3JhcjVodGYw"
+                  target="_blank"
+                >
+                  <i
+                    class="feather icon-feather-instagram d-inline-block me-5px"
+                  ></i>
+                  <span class="d-none d-xxl-inline-block"></span>
+                </a>
+              </div>
+            </div>
+            <a class="navbar-brand" href="./index.html">
+              <img
+                src="./store/images/store-logo-1.png"
+                data-at2x="./store/images/store-logo-1.png"
+                alt=""
+                class="default-logo"
+              />
+              <img
+                src="./store/images/store-logo-1.png"
+                data-at2x="./store/images/store-logo-1.png"
+                alt=""
+                class="alt-logo"
+              />
+              <img
+                src="./store/images/store-logo-1.png"
+                data-at2x="./store/images/store-logo-1.png"
+                alt=""
+                class="mobile-logo"
+              />
+            </a>
+          </div>
+          <div class="col-auto col-xxl-6 col-lg-8 menu-order">
+            <button
+              class="navbar-toggler float-end"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarNav"
+              aria-controls="navbarNav"
+              aria-label="Toggle navigation"
+            >
+              <span class="navbar-toggler-line"></span>
+              <span class="navbar-toggler-line"></span>
+              <span class="navbar-toggler-line"></span>
+              <span class="navbar-toggler-line"></span>
+            </button>
+            <div
+              class="collapse navbar-collapse justify-content-between"
+              id="navbarNav"
+            >
+              <ul class="navbar-nav alt-font navbar-left justify-content-end">
+                <li class="nav-item">
+                  <a href="./index.html" class="nav-link">Home</a>
+                </li>
+                <li class="nav-item dropdown submenu">
+                  <a href="./store/shop-page/shop.html" class="nav-link"
+                    >Shop</a
+                  >
+                </li>
+                <li class="nav-item dropdown submenu">
+                  <a
+                    href="./store/shop-categories/categories.html"
+                    class="nav-link"
+                    >Categories</a
+                  >
+                  <i
+                    class="fa-solid fa-angle-down dropdown-toggle"
+                    id="navbarDropdownMenuLink2"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  ></i>
+                  <div
+                    class="dropdown-menu submenu-content"
+                    aria-labelledby="navbarDropdownMenuLink2"
+                  >
+                    <div class="d-lg-flex mega-menu m-auto flex-column">
+                      <div
+                        class="row row-cols-2 row-cols-lg-6 row-cols-md-3 row-cols-sm-2 md-mx-0 align-items-center justify-content-center"
+                      >
+                        <div class="col md-mb-25px">
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="justify-content-center mb-10px"
+                          >
+                            <img
+                              src="./store/images/snail (cat.).jpg"
+                              class="border-radius-4px w-100"
+                              alt=""
+                            />
+                          </a>
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="btn btn-hover-animation fw-500 text-uppercase-inherit justify-content-center pt-0 pb-0"
+                          >
+                            <span>
+                              <span class="btn-text text-dark-gray fs-17"
+                                >Fresh Produce</span
+                              >
+                              <span class="btn-icon">
+                                <i
+                                  class="fa-solid fa-arrow-right icon-very-small w-auto"
+                                ></i>
+                              </span>
+                            </span>
+                          </a>
+                        </div>
+                        <div class="col md-mb-25px">
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="justify-content-center mb-10px"
+                          >
+                            <img
+                              src="./store/images/noodles(cat.).jpg"
+                              class="border-radius-4px w-100"
+                              alt=""
+                            />
+                          </a>
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="btn btn-hover-animation fw-500 text-uppercase-inherit justify-content-center pt-0 pb-0"
+                          >
+                            <span>
+                              <span class="btn-text text-dark-gray fs-17"
+                                >Noodles</span
+                              >
+                              <span class="btn-icon">
+                                <i
+                                  class="fa-solid fa-arrow-right icon-very-small w-auto"
+                                ></i>
+                              </span>
+                            </span>
+                          </a>
+                        </div>
+                        <div class="col md-mb-25px">
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="justify-content-center mb-10px"
+                          >
+                            <img
+                              src="./store/images/black-soap (category).jpg"
+                              class="border-radius-4px w-100"
+                              alt=""
+                            />
+                          </a>
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="btn btn-hover-animation fw-500 text-uppercase-inherit justify-content-center pt-0 pb-0"
+                          >
+                            <span>
+                              <span class="btn-text text-dark-gray fs-17"
+                                >Health & Beauty</span
+                              >
+                              <span class="btn-icon">
+                                <i
+                                  class="fa-solid fa-arrow-right icon-very-small w-auto"
+                                ></i>
+                              </span>
+                            </span>
+                          </a>
+                        </div>
+                        <div class="col sm-mb-25px">
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="justify-content-center mb-10px"
+                          >
+                            <img
+                              src="./store/images/rice (cat.).jpg"
+                              class="border-radius-4px w-100"
+                              alt=""
+                            />
+                          </a>
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="btn btn-hover-animation fw-500 text-uppercase-inherit justify-content-center pt-0 pb-0"
+                          >
+                            <span>
+                              <span class="btn-text text-dark-gray fs-17"
+                                >Rice</span
+                              >
+                              <span class="btn-icon">
+                                <i
+                                  class="fa-solid fa-arrow-right icon-very-small w-auto"
+                                ></i>
+                              </span>
+                            </span>
+                          </a>
+                        </div>
+                        <div class="col">
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="justify-content-center mb-10px"
+                          >
+                            <img
+                              src="./store/images/flor (cat.).jpg"
+                              class="border-radius-4px w-100"
+                              alt=""
+                            />
+                          </a>
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="btn btn-hover-animation fw-500 text-uppercase-inherit justify-content-center pt-0 pb-0"
+                          >
+                            <span>
+                              <span class="btn-text text-dark-gray fs-17"
+                                >Flour</span
+                              >
+                              <span class="btn-icon">
+                                <i
+                                  class="fa-solid fa-arrow-right icon-very-small w-auto"
+                                ></i>
+                              </span>
+                            </span>
+                          </a>
+                        </div>
+                        <div class="col">
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="justify-content-center mb-10px"
+                          >
+                            <img
+                              src="./store/images/seasoning (cat.).jpg"
+                              class="border-radius-4px w-100"
+                              alt=""
+                            />
+                          </a>
+                          <a
+                            href="./store/shop-categories/categories.html"
+                            class="btn btn-hover-animation fw-500 text-uppercase-inherit justify-content-center pt-0 pb-0"
+                          >
+                            <span>
+                              <span class="btn-text text-dark-gray fs-17"
+                                >Spices</span
+                              >
+                              <span class="btn-icon">
+                                <i
+                                  class="fa-solid fa-arrow-right icon-very-small w-auto"
+                                ></i>
+                              </span>
+                            </span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+              <ul
+                class="navbar-nav alt-font navbar-right justify-content-start"
+              >
+                <li class="nav-item">
+                  <a href="./store/blogs/home-blog.html" class="nav-link"
+                    >Blog</a
+                  >
+                </li>
+
+                <li class="nav-item dropdown simple-dropdown">
+                  <a href="javascript:void(0);" class="nav-link">Pages</a>
+                  <i
+                    class="fa-solid fa-angle-down dropdown-toggle"
+                    id="navbarDropdownMenuLink3"
+                    role="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  ></i>
+                  <ul
+                    class="dropdown-menu"
+                    aria-labelledby="navbarDropdownMenuLink3"
+                  >
+                    <li>
+                      <a href="./about.html">About</a>
+                    </li>
+                    <li>
+                      <a href="./faq.html">Faq</a>
+                    </li>
+                    <li>
+                      <a href="wishlist.html">Wishlist</a>
+                    </li>
+                    <li>
+                      <a href="./account.html">Account</a>
+                    </li>
+                    <li>
+                      <a href="./cart.html">Cart</a>
+                    </li>
+                  </ul>
+                </li>
+                <li class="nav-item">
+                  <a href="./contact.html" class="nav-link">Contact</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-auto col-xxl-3 col-lg-2 text-end">
+            <div class="header-icon">
+              <div class="header-search-icon icon alt-font">
+                <a
+                  href="javascript:void(0)"
+                  class="search-form-icon header-search-form"
+                >
+                  <i class="feather icon-feather-search me-5px"></i>
+                  <span class="d-none d-xxl-inline-block">Search</span>
+                </a>
+                <div class="search-form-wrapper">
+                  <button
+                    title="Close"
+                    type="button"
+                    class="search-close alt-font"
+                  >
+                    ×
+                  </button>
+                  <form
+                    id="search-form"
+                    role="search"
+                    method="get"
+                    class="search-form text-left"
+                  >
+                    <div class="search-form-box">
+                      <h2
+                        class="text-dark-gray text-center mb-4 fw-600 alt-font ls-minus-1px"
+                      >
+                        What are you looking for?
+                      </h2>
+                      <input
+                        class="search-input alt-font"
+                        id="search-form-input5e219ef164995"
+                        placeholder="Enter your keywords..."
+                        name="s"
+                        value=""
+                        type="text"
+                        autocomplete="off"
+                      />
+                      <button type="submit" class="search-button">
+                        <i
+                          class="feather icon-feather-search"
+                          aria-hidden="true"
+                        ></i>
+                      </button>
+                    </div>
+                    <div class="search-results">
+                      <ul class="product-list"></ul>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <div class="header-account-icon icon alt-font">
+                <div class="header-account dropdown">
+                  <a href="javascript:void(0);" class="fw-500">
+                    <i
+                      class="feather icon-feather-user d-inline-block me-5px"
+                    ></i>
+                    <span class="d-none d-xxl-inline-block">Account</span>
+                  </a>
+                  <ul class="account-item-list">
+                    <li class="account-item">
+                      <a href="/user-dasboard.html">My profile</a>
+                    </li>
+                    <li class="account-item">
+                      <a href="/wishlist.html">My wishlist</a>
+                    </li>
+                    <li class="account-item">
+                      <a href="/account.html">Login/Sign up</a>
+                    </li>
+
+                    <li class="account-item">
+                      <a href="#" style="color: red">Logout</a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div class="header-cart-icon icon">
+                <div class="header-cart dropdown">
+                  <a href="javascript:void(0);">
+                    <i class="feather icon-feather-shopping-bag"></i>
+                    <span class="cart-count alt-font text-white bg-dark-gray"
+                      >0</span
+                    >
+                  </a>
+                  <ul
+                    class="cart-item-list"
+                    style="max-height: 350px; overflow-y: auto"
+                  >
+                    <li class="cart-total">
+                      <div class="fs-18 alt-font mb-15px">
+                        <span class="w-50 fw-500 text-start">Subtotal:</span>
+                        <span class="w-50 text-end fw-700">€0.0</span>
+                      </div>
+                      <a
+                        href="./cart.html"
+                        class="btn btn-large btn-transparent-light-gray border-color-extra-medium-gray"
+                        >View cart</a
+                      >
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <!-- end header -->
+
+    <!-- User Dashboard Section -->
+    <section
+      class="top-space-margin half-section bg-gradient-very-light-gray"
+      style="margin-top: 118px; min-height: 70vh"
+    >
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <div class="welcome-message">
+            <h1>Welcome back, <span id="user-name">User</span>!</h1>
+            <p>Manage your account settings and personal information</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12 col-lg-6">
+            <div class="dashboard-card">
+              <h2 class="section-title">Profile Picture</h2>
+
+              <div class="profile-picture-container">
+                <img
+                  src="https://via.placeholder.com/150"
+                  alt="Profile Picture"
+                  class="profile-picture"
+                  id="profile-picture"
+                />
+              </div>
+
+              <div id="profile-picture-status" class="status-message"></div>
+
+              <form id="profile-picture-form">
+                <div class="form-group">
+                  <div class="file-input-container">
+                    <input
+                      type="file"
+                      id="profile-picture-input"
+                      class="file-input"
+                      accept="image/*"
+                    />
+                    <label for="profile-picture-input" class="file-input-label">
+                      <i class="feather icon-feather-upload me-2"></i>
+                      Choose a new profile picture
+                    </label>
+                    <span id="file-name" class="file-name">No file chosen</span>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn">
+                  Update Profile Picture
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-6">
+            <div class="dashboard-card">
+              <h2 class="section-title">Account Information</h2>
+
+              <div id="profile-info-status" class="status-message"></div>
+
+              <form id="profile-info-form">
+                <div class="form-group">
+                  <label for="username" class="form-label">Username</label>
+                  <input
+                    type="text"
+                    id="username"
+                    class="form-control"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="email" class="form-label">Email Address</label>
+                  <input
+                    type="email"
+                    id="email"
+                    class="form-control"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="current-password" class="form-label"
+                    >Current Password (required for changes)</label
+                  >
+                  <div class="password-toggle">
+                    <input
+                      type="password"
+                      id="current-password"
+                      class="form-control"
+                    />
+                    <span class="toggle-icon" id="toggle-current-password">
+                      <i class="feather icon-feather-eye"></i>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="new-password" class="form-label"
+                    >New Password (optional)</label
+                  >
+                  <div class="password-toggle">
+                    <input
+                      type="password"
+                      id="new-password"
+                      class="form-control"
+                    />
+                    <span class="toggle-icon" id="toggle-new-password">
+                      <i class="feather icon-feather-eye"></i>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="confirm-password" class="form-label"
+                    >Confirm New Password</label
+                  >
+                  <div class="password-toggle">
+                    <input
+                      type="password"
+                      id="confirm-password"
+                      class="form-control"
+                    />
+                    <span class="toggle-icon" id="toggle-confirm-password">
+                      <i class="feather icon-feather-eye"></i>
+                    </span>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn">Update Profile</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End User Dashboard Section -->
+
+    <!-- start footer -->
+    <footer class="footer-dark bg-dark-gray p-0">
+      <div class="container">
+        <div class="row align-items-center pt-35px pb-35px">
+          <!-- start footer column -->
+          <div class="col-12 col-md-auto sm-mb-15px text-center text-md-start">
+            <a href="./index.html" class="footer-logo">
+              <img
+                src="./store/images/african logo-2.jpg"
+                data-at2x="./store/images/african logo-2.jpg"
+                alt=""
+                class="default-logo"
+              />
+            </a>
+          </div>
+          <!-- end footer column -->
+          <!-- start footer column -->
+          <div class="col">
+            <ul class="footer-navbar text-center text-md-end">
+              <li class="nav-item">
+                <a href="./index.html" class="nav-link">Home</a>
+              </li>
+              <li class="nav-item">
+                <a
+                  href="https://www.africanmarkets.eu//store/shop-page/shop.html"
+                  class="nav-link"
+                  >Shop</a
+                >
+              </li>
+              <li class="nav-item">
+                <a
+                  href="/store/shop-categories/categories.html"
+                  class="nav-link"
+                  >Category</a
+                >
+              </li>
+              <li class="nav-item">
+                <a href="./store/blogs/home-blog.html" class="nav-link"
+                  >Our Blog</a
+                >
+              </li>
+              <li class="nav-item">
+                <a href="./about.html" class="nav-link">About</a>
+              </li>
+              <li class="nav-item">
+                <a href="./contact.html" class="nav-link">Contact</a>
+              </li>
+            </ul>
+          </div>
+          <!-- end footer column -->
+        </div>
+        <div class="row justify-content-center fs-15 lh-28 pb-50px xs-pb-35px">
+          <div class="col-12 mb-50px sm-mb-35px">
+            <div
+              class="divider-style-03 divider-style-03-01 border-color-transparent-white-light"
+            ></div>
+          </div>
+          <!-- start footer column -->
+          <div class="col-6 col-lg-2 col-sm-4 xs-mb-30px order-sm-3 order-lg-2">
+            <span class="fw-500 d-block text-white mb-5px fs-17"
+              >Categories</span
+            >
+            <ul>
+              <li>
+                <a href="./store/single-category page/index.html"
+                  >Fresh Produce</a
+                >
+              </li>
+              <li>
+                <a href="./store/single-category page/index.html">Noodles</a>
+              </li>
+              <li>
+                <a href="./store/single-category page/index.html"
+                  >Health & Beauty</a
+                >
+              </li>
+              <li>
+                <a href="./store/single-category page/index.html">Oil & Fats</a>
+              </li>
+              <li>
+                <a href="./store/single-category page/index.html"
+                  >Dairy & Drinks</a
+                >
+              </li>
+            </ul>
+          </div>
+          <!-- end footer column -->
+          <!-- start footer column -->
+          <div class="col-6 col-lg-2 col-sm-4 xs-mb-30px order-sm-3 order-lg-2">
+            <span class="fw-500 d-block text-white mb-5px fs-17"
+              >Information</span
+            >
+            <ul>
+              <li>
+                <a href="./about.html">About us</a>
+              </li>
+              <li>
+                <a href="./contact.html">Contact us</a>
+              </li>
+              <li>
+                <a href="#">Terms & conditions</a>
+              </li>
+              <li>
+                <a href="#">Shipping & delivery</a>
+              </li>
+              <li>
+                <a href="#">Privacy policy</a>
+              </li>
+            </ul>
+          </div>
+          <!-- end footer column -->
+          <!-- start footer column -->
+          <div class="col-6 col-lg-2 col-sm-4 xs-mb-30px order-sm-3 order-lg-2">
+            <span class="fw-500 d-block text-white mb-5px fs-17"
+              >Quick links</span
+            >
+            <ul>
+              <li>
+                <a href="./account.html">My account</a>
+              </li>
+
+              <li>
+                <a href="https://maps.app.goo.gl/SHNZXP9ptSGASVYu7"
+                  >Our store</a
+                >
+              </li>
+
+              <li>
+                <a href="./faq.html">FAQs</a>
+              </li>
+            </ul>
+          </div>
+          <!-- end footer column -->
+          <!-- start footer column -->
+          <div
+            class="col-6 col-lg-3 col-md-4 col-sm-5 md-mb-50px xs-mb-30px order-sm-2 order-lg-2 offset-md-2 offset-lg-0"
+          >
+            <span class="fw-500 d-block text-white mb-10px fs-17"
+              >Quick contact</span
+            >
+            <div>
+              <i
+                class="feather icon-feather-phone-call fs-16 text-white me-10px xs-me-5px"
+              ></i>
+              <a href="tel:+370 640 35989">+370 640 35989 </a>
+            </div>
+
+            <div>
+              <i
+                class="feather icon-feather-mail fs-16 text-white me-10px xs-me-5px"
+              ></i>
+              <a href="mailto:info@Africanmarkets.eu"
+                >info@Africanmarkets.eu
+              </a>
+            </div>
+
+            <span class="fw-500 d-block text-white mb-5px fs-17"
+              >Connect with us</span
+            >
+            <div class="elements-social social-icon-style-02">
+              <ul class="light">
+                <li>
+                  <a
+                    class="facebook"
+                    href="https://www.facebook.com/share/17cQcCj36N/"
+                    target="_blank"
+                  >
+                    <i class="fa-brands fa-facebook-f"></i>
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    class="instagram"
+                    href="https://www.instagram.com/african_market_lt?igsh=ZTQyc3JhcjVodGYw"
+                    target="_blank"
+                  >
+                    <i class="fa-brands fa-instagram"></i>
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    class="instagram"
+                    href="https://www.tiktok.com/@afrogroceries?_t=ZN-8tOU5b1F7Ru&_r=1"
+                    target="_blank"
+                  >
+                    <i class="fa-brands fa-tiktok"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <!-- end footer column -->
+          <!-- start footer column -->
+          <div
+            class="col-lg-3 col-md-6 col-sm-7 ps-20px sm-ps-15px md-mb-50px xs-mb-0 order-sm-1 order-lg-5"
+          >
+            <span class="fw-500 d-block text-white mb-5px fs-17"
+              >Become a member</span
+            >
+            <div class="mb-15px">Join now and get 20% extra discount!</div>
+            <div
+              class="d-inline-block w-100 newsletter-style-04 position-relative mb-15px"
+            >
+              <form
+                action="email-templates/subscribe-newsletter.php"
+                method="post"
+                class="position-relative w-100"
+              >
+                <input
+                  class="input-small bg-nero-grey border-radius-4px border-color-transparent w-100 form-control pe-50px ps-20px lg-ps-15px required"
+                  type="email"
+                  name="email"
+                  placeholder="Enter your email"
+                />
+                <input type="hidden" name="redirect" value="" />
+                <button class="btn pe-20px submit" aria-label="submit">
+                  <i class="icon bi bi-envelope icon-small text-white"></i>
+                </button>
+                <div
+                  class="form-results border-radius-4px pt-5px pb-5px ps-15px pe-15px fs-14 lh-22 mt-10px w-100 text-center position-absolute d-none"
+                ></div>
+              </form>
+            </div>
+            <div class="footer-card">
+              <a href="#" class="d-inline-block me-5px align-middle">
+                <img src="./store/images/payment-icon-01.png" alt="" />
+              </a>
+              <a href="#" class="d-inline-block me-5px align-middle">
+                <img src="./storeimages/payment-icon-02.png" alt="" />
+              </a>
+              <a href="#" class="d-inline-block me-5px align-middle">
+                <img src="./storeimages/payment-icon-03.png" alt="" />
+              </a>
+              <a href="#" class="d-inline-block me-5px align-middle">
+                <img src="./storeimages/payment-icon-04.png" alt="" />
+              </a>
+            </div>
+          </div>
+          <!-- end footer column -->
+        </div>
+      </div>
+      <div class="pt-30px pb-30px bg-nero-grey">
+        <div class="container">
+          <div class="row align-items-center fs-15">
+            <div
+              class="col-12 col-lg-7 last-paragraph-no-margin md-mb-15px text-center text-lg-start lh-22"
+            >
+              <p>
+                This site is protected by our
+                <a
+                  href="https://www.notion.so/Privacy-Policy-196799d17ff880e68bbae623425f4a93?pvs=4"
+                  class="text-white text-decoration-line-bottom"
+                  >privacy policy</a
+                >
+              </p>
+            </div>
+            <div class="col-12 col-lg-5 text-center text-lg-end lh-22">
+              <span>
+                &copy;2025 African market Lithuania. built by
+                <a
+                  href="https://plexiwebstudio.com"
+                  target="_blank"
+                  class="text-decoration-line-bottom text-white"
+                  >Plexiweb Studio</a
+                >
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- end footer -->
+    <a href="https://wa.link/835yqh" class="float" target="_blank">
+      <i class="fab fa-whatsapp my-float"></i>
+    </a>
+    <!-- javascript libraries -->
+    <script>
+      function disableApplication(title, message) {
+        Swal.fire({
+          title,
+          text: message,
+          icon: "error",
+          showConfirmButton: false,
+          timer: 2000,
+        });
+
+        setTimeout(() => {
+          window.location.href = "/account.html";
+        }, 2000);
+      }
+
+      async function fetchAdminStatus(token) {
+        const response = await fetch(API_URL, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch user status");
+        }
+
+        return response.json();
+      }
+      document.addEventListener("DOMContentLoaded", async function () {
+        // Mock user data (in a real app, this would come from the backend)
+
+        const API_URL =
+          "https://afrimart-backend-2lrr.onrender.com/api/v1/auth/me";
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          disableApplication("No authentication token found.");
+          return;
+        }
+
+        let userData;
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to fetch user status");
+          }
+
+          const user = await response.json();
+
+          userData = user.user;
+        } catch (error) {
+          disableApplication("Could not get user");
+        }
+
+        // Initialize the dashboard with user data
+        document.getElementById("user-name").textContent = userData.username;
+        document.getElementById("username").value = userData.username;
+        document.getElementById("email").value = userData.email;
+        document.getElementById("profile-picture").src =
+          userData.profilePicture;
+
+        // File input handling
+        const fileInput = document.getElementById("profile-picture-input");
+        const fileName = document.getElementById("file-name");
+
+        fileInput.addEventListener("change", function () {
+          if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+
+            // Preview the image
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              document.getElementById("profile-picture").src = e.target.result;
+            };
+            reader.readAsDataURL(this.files[0]);
+          } else {
+            fileName.textContent = "No file chosen";
+          }
+        });
+
+        // Password toggle functionality
+        function setupPasswordToggle(inputId, toggleId) {
+          const passwordInput = document.getElementById(inputId);
+          const toggleButton = document.getElementById(toggleId);
+
+          toggleButton.addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+              passwordInput.type = "text";
+              this.innerHTML = '<i class="feather icon-feather-eye-off"></i>';
+            } else {
+              passwordInput.type = "password";
+              this.innerHTML = '<i class="feather icon-feather-eye"></i>';
+            }
+          });
+        }
+
+        setupPasswordToggle("current-password", "toggle-current-password");
+        setupPasswordToggle("new-password", "toggle-new-password");
+        setupPasswordToggle("confirm-password", "toggle-confirm-password");
+
+        // Profile picture form submission
+        document
+          .getElementById("profile-picture-form")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const fileInput = document.getElementById("profile-picture-input");
+            const submitButton = this.querySelector("button[type='submit']");
+
+            if (!fileInput.files.length) {
+              showStatus(
+                "profile-picture-status",
+                "Please select a profile picture",
+                "error"
+              );
+              return;
+            }
+
+            // Prepare FormData
+            const formData = new FormData();
+            formData.append("profilePicture", fileInput.files[0]);
+
+            // Get token
+            const token = localStorage.getItem("token");
+
+            // Disable button + show spinner
+            submitButton.disabled = true;
+            submitButton.innerHTML = `<span class="spinner"></span> Uploading...`;
+
+            showStatus(
+              "profile-picture-status",
+              "Updating profile picture...",
+              "info"
+            );
+
+            // Upload
+            fetch(
+              "https://afrimart-backend-2lrr.onrender.com/api/v1/auth/user/profile-picture",
+              {
+                method: "PUT",
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+                body: formData,
+              }
+            )
+              .then((response) => {
+                if (!response.ok) {
+                  return response.json().then((err) => {
+                    throw err;
+                  });
+                }
+                return response.json();
+              })
+              .then((data) => {
+                // Update UI
+                document.getElementById("profile-picture").src =
+                  data.data.profilePicture;
+
+                showStatus(
+                  "profile-picture-status",
+                  "Profile picture updated successfully!",
+                  "success"
+                );
+              })
+              .catch((error) => {
+                const errorMsg =
+                  error.message ||
+                  error.error ||
+                  "Failed to update profile picture";
+                showStatus("profile-picture-status", errorMsg, "error");
+              })
+              .finally(() => {
+                // Restore button
+                submitButton.disabled = false;
+                submitButton.innerHTML = "Upload";
+              });
+          });
+        document
+          .getElementById("profile-info-form")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const currentPassword =
+              document.getElementById("current-password").value;
+            const newPassword = document.getElementById("new-password").value;
+            const confirmPassword =
+              document.getElementById("confirm-password").value;
+            const submitButton = this.querySelector("button[type='submit']");
+
+            if (!currentPassword) {
+              showStatus(
+                "profile-info-status",
+                "Current password is required to make changes",
+                "error"
+              );
+              return;
+            }
+
+            if (newPassword && newPassword !== confirmPassword) {
+              showStatus(
+                "profile-info-status",
+                "New passwords do not match",
+                "error"
+              );
+              return;
+            }
+
+            // Prepare payload
+            const payload = {
+              password: newPassword || currentPassword, // Only send new password if it's present
+              username,
+              email,
+            };
+
+            // Remove empty fields
+            Object.keys(payload).forEach(
+              (key) => payload[key] === "" && delete payload[key]
+            );
+
+            // Show spinner & disable button
+            submitButton.disabled = true;
+            submitButton.innerHTML = `<span class="spinner"></span> Saving...`;
+
+            showStatus(
+              "profile-info-status",
+              "Updating profile information...",
+              "info"
+            );
+
+            fetch(
+              "https://afrimart-backend-2lrr.onrender.com/api/v1/auth/profile",
+              {
+                method: "PUT",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+                body: JSON.stringify(payload),
+              }
+            )
+              .then((res) => {
+                if (!res.ok)
+                  return res.json().then((err) => Promise.reject(err));
+                return res.json();
+              })
+              .then((data) => {
+                showStatus(
+                  "profile-info-status",
+                  "Profile information updated successfully!",
+                  "success"
+                );
+
+                // Update username display
+                if (data.data.username) {
+                  document.getElementById("user-name").textContent =
+                    data.data.username;
+                }
+
+                // Optionally clear password fields
+                document.getElementById("current-password").value = "";
+                document.getElementById("new-password").value = "";
+                document.getElementById("confirm-password").value = "";
+              })
+              .catch((err) => {
+                showStatus(
+                  "profile-info-status",
+                  err.message || "Failed to update profile info",
+                  "error"
+                );
+              })
+              .finally(() => {
+                submitButton.disabled = false;
+                submitButton.innerHTML = "Save Changes";
+              });
+          });
+
+        // Helper function to show status messages
+        function showStatus(elementId, message, type) {
+          const element = document.getElementById(elementId);
+          element.textContent = message;
+          element.className = "status-message";
+
+          if (type === "success") {
+            element.classList.add("status-success");
+          } else if (type === "error") {
+            element.classList.add("status-error");
+          } else {
+            element.style.display = "block";
+            element.style.backgroundColor = "#e9ecef";
+            element.style.color = "#495057";
+          }
+
+          // Auto-hide after 5 seconds
+          setTimeout(() => {
+            element.style.display = "none";
+          }, 5000);
+        }
+      });
+    </script>
+    <script src="/store/shop-page/account.js"></script>
+    <script src="/store/js/shop/displayCart.js"></script>
+    <script src="/store/js/shop/cart.js"></script>
+    <script src="/store/js/category/categoryHover.js"></script>
+    <script src="/store/js/search/search.js"></script>
+    <script src="./store/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script type="text/javascript" src="./store/js/jquery.js"></script>
+    <script type="text/javascript" src="./store/js/vendors.min.js"></script>
+    <script type="text/javascript" src="./store/js/main.js"></script>
+  </body>
+</html>
