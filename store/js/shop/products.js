@@ -71,11 +71,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const paginationContainer = document.querySelector(".pagination");
   let currentPage = 1;
-  const limit = 15; // Adjust as needed
+  const limit = 12; // Adjust as needed
   const apiUrl = `https://afrimart-backend-2lrr.onrender.com/api/v1/product`;
 
   async function fetchProducts(page) {
-    console.log(apiUrl);
     try {
       const response = await fetch(
         `https://afrimart-backend-2lrr.onrender.com/api/v1/product?page=${page}&limit=${limit}`,
