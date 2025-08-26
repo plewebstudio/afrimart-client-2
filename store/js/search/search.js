@@ -568,9 +568,76 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // keyboard nav: left/right moves focus along product cards when results are shown
+  // searchInput.addEventListener("keydown", (ev) => {
+  //   if (ev.key === "Enter" || ev.code === "Enter") {
+  //     e.preventDefault();
+  //     e.stopPropagation();
+  //     return false; // extra guard
+  //   }
+  //   if (!wrapper.classList.contains("show-results") || !items.length) return;
+
+  //   if (ev.key === "ArrowRight") {
+  //     ev.preventDefault();
+  //     activeIndex = Math.min(activeIndex + 1, items.length - 1);
+  //     items[activeIndex].scrollIntoView({
+  //       inline: "center",
+  //       behavior: "smooth",
+  //     });
+  //     items[activeIndex].focus();
+  //   } else if (ev.key === "ArrowLeft") {
+  //     ev.preventDefault();
+  //     activeIndex = Math.max(activeIndex - 1, 0);
+  //     items[activeIndex].scrollIntoView({
+  //       inline: "center",
+  //       behavior: "smooth",
+  //     });
+  //     items[activeIndex].focus();
+  //   } else if (ev.key === "Escape") {
+  //     hideResults();
+  //   } else if (ev.key === "Enter") {
+  //     // if a card is active, navigate to its link
+  //     if (activeIndex >= 0 && items[activeIndex]) {
+  //       const a = items[activeIndex].querySelector("a");
+  //       if (a && a.href) window.location.href = a.href;
+  //     } else {
+  //       const q = searchInput.value.trim();
+  //       if (q)
+  //         window.location.href = `/search-results.html?q=${encodeURIComponent(
+  //           q
+  //         )}`;
+  //     }
+  //   }
+  // });
+
+  // keyboard nav: left/right moves focus along product cards when results are shown
   searchInput.addEventListener("keydown", (ev) => {
+    const key = ev.key || ev.code;
+
+    // Always block Enter from submitting the form / doing a navigation by default
+    if (key === "Enter" || key === "NumpadEnter") {
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      // If a product card is active, open that card's link.
+      // Otherwise: do nothing (Enter won't navigate anywhere or submit).
+      if (
+        wrapper.classList.contains("show-results") &&
+        items.length &&
+        activeIndex >= 0 &&
+        items[activeIndex]
+      ) {
+        const a = items[activeIndex].querySelector("a");
+        if (a && a.href) {
+          window.location.href = a.href;
+        }
+      }
+      return;
+    }
+
+    // If no visible results or no items, ignore arrow/Escape handling
     if (!wrapper.classList.contains("show-results") || !items.length) return;
-    if (ev.key === "ArrowRight") {
+
+    if (key === "ArrowRight") {
       ev.preventDefault();
       activeIndex = Math.min(activeIndex + 1, items.length - 1);
       items[activeIndex].scrollIntoView({
@@ -578,7 +645,7 @@ document.addEventListener("DOMContentLoaded", () => {
         behavior: "smooth",
       });
       items[activeIndex].focus();
-    } else if (ev.key === "ArrowLeft") {
+    } else if (key === "ArrowLeft") {
       ev.preventDefault();
       activeIndex = Math.max(activeIndex - 1, 0);
       items[activeIndex].scrollIntoView({
@@ -586,22 +653,15 @@ document.addEventListener("DOMContentLoaded", () => {
         behavior: "smooth",
       });
       items[activeIndex].focus();
-    } else if (ev.key === "Escape") {
+    } else if (key === "Escape") {
+      ev.preventDefault();
       hideResults();
-    } else if (ev.key === "Enter") {
-      // if a card is active, navigate to its link
-      if (activeIndex >= 0 && items[activeIndex]) {
-        const a = items[activeIndex].querySelector("a");
-        if (a && a.href) window.location.href = a.href;
-      } else {
-        const q = searchInput.value.trim();
-        if (q)
-          window.location.href = `/search-results.html?q=${encodeURIComponent(
-            q
-          )}`;
-      }
     }
   });
+
+  // Prevent the form from accidentally submitting when user presses Enter inside the search input.
+  // (This keeps Enter working in other inputs like textareas if you ever add them.)
+  // --- Option A: fully disable Enter on the search input (does nothing) ---
 
   // click outside to close
   document.addEventListener("click", (e) => {
