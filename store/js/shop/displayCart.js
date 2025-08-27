@@ -313,7 +313,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
       const response = await fetch(
-        "https://afrimart-backend-2lrr.onrender.com/api/v1/payment/create-checkout-session",
+        "https://afrimart-backend-6eph.onrender.com/api/v1/payment/create-checkout-session",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
